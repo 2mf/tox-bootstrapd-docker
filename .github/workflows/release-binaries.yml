@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { platform: linux/amd64,    name: x86_64,  runner: ubuntu-latest }
+          - { platform: linux/amd64,    name: x86_64,  runner: ubuntu-26.04 }
           - { platform: linux/arm64/v8, name: aarch64, runner: ubuntu-26.04-arm }
           - { platform: linux/arm/v7,   name: armv7,   runner: ubuntu-26.04-arm }
           - { platform: linux/riscv64,  name: riscv64, runner: ubuntu-26.04-arm }

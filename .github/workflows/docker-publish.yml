@@ -21,7 +21,7 @@ jobs:
         platform:
           - name: linux/amd64
             id: amd64
-            runner: ubuntu-latest
+            runner: ubuntu-26.04
           - name: linux/arm64/v8
             id: arm64-v8
             runner: ubuntu-26.04-arm
