@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   release:
@@ -124,6 +125,9 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v3
+
       - name: Publish release manifests
         env:
           VARIANT: ${{ matrix.variant }}
@@ -147,6 +151,12 @@ jobs:
               tag_args+=(-t "$repo:$tag")
             done
             docker buildx imagetools create "${tag_args[@]}" "${images[@]}"
+
+            # Keyless-sign the multi-arch manifest list for this repo using GitHub's
+            # OIDC token. Signing one tag is sufficient: every alias tag above
+            # resolves to the same manifest-list digest, which is what the
+            # signature is actually attached to.
+            cosign sign --yes "$repo:${tags[0]}"
           done
 
   dev:
@@ -248,6 +258,9 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v3
+
       - name: Publish testing manifest
         env:
           VARIANT: ${{ matrix.variant }}
@@ -262,3 +275,4 @@ jobs:
             -t "dm2mf/tox-bootstrapd:${VARIANT}-testing" \
             "${images[@]}"
 
+          cosign sign --yes "dm2mf/tox-bootstrapd:${VARIANT}-testing"
